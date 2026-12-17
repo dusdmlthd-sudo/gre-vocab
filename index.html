@@ -62,7 +62,7 @@ function row(v,n){return '<tr>'+(n?'<td>'+v.r+'</td>':'')+'<td style="white-spac
 function flt(){const q=($('#q').value||'').toLowerCase();const L=(allG?V:pool()).filter(v=>!q||v.w.includes(q)||v.m.includes(q)||v.s.join(' ').includes(q));
  if(!byG){$('#t').innerHTML='<table class="t"><tr>'+'<th>#</th><th>단어</th><th>뜻</th><th>동의어</th></tr>'+L.map(v=>row(v,1)).join('')+'</table>';return}
  const C={};L.slice().sort((a,b)=>a.r-b.r).forEach(v=>{C[v.c]=C[v.c]||{};(C[v.c][v.g]=C[v.c][v.g]||[]).push(v)});
- const wr=v=>'<div><button class="tb nav" style="min-width:0;padding:0 6px" onclick="say(\''+v.w+'\')">🔊</button> <b>'+v.w+'</b>'+ip(v)+' <small>'+v.m+'</small></div>';
+ const wr=v=>'<div><button class="tb nav" style="min-width:0;padding:0 6px" onclick="say(\''+v.w+'\')">🔊</button> <b>'+v.w+'</b>'+ip(v)+' <small>'+v.m+'</small>'+exq(v)+'</div>';
  $('#t').innerHTML=Object.keys(C).map(c=>{const gs=Object.keys(C[c]),mu=gs.filter(g=>C[c][g].length>1),si=gs.filter(g=>C[c][g].length===1);
   return '<h3>'+c+'</h3><div class="grid">'+mu.map(g=>'<div class="gc"><b>'+g+'</b>'+C[c][g].map(wr).join('')+'</div>').join('')+(si.length?'<div class="gc" style="background:#fafafa"><b>낱개 (이 분류에서 짝이 없는 단어)</b>'+si.map(g=>wr(C[c][g][0])).join('')+'</div>':'')+'</div>'}).join('')||'<p>없음</p>'}
 function qgrp(){
@@ -72,7 +72,7 @@ function qgrp(){
  $('#main').innerHTML='<div class="dir">다음 단어와 <b>같은 묶음(비슷한 뜻)</b>인 단어를 고르세요.</div><div class="big">'+v.w+ip(v)+' <button class="tb nav" onclick="say(\''+v.w+'\')">🔊</button></div>'+opts.map(o=>'<button class="opt">'+o+'</button>').join('')+'<div id="fb"></div>';
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=mates.some(x=>x.w===b.textContent);cnt++;if(ok)score++;else if(!W.includes(v.n)){W.push(v.n);saveW()}
   document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(mates.some(m=>m.w===x.textContent))x.classList.add('right');else if(x===b)x.classList.add('wrong')});
-  $('#fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' · 묶음: <b>'+v.g+'</b><br>'+[v,...mates].map(x=>x.w+ip(x)+' = '+x.m).join('<br>')+'</p><button class="tb nav" onclick="qgrp()">다음 ▶</button>';tabs()})}
+  $('#fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' · 묶음: <b>'+v.g+'</b><br>'+[v,...mates].map(x=>x.w+ip(x)+' = '+x.m+exq(x)).join('<br>')+'</p><button class="tb nav" onclick="qgrp()">다음 ▶</button>';tabs()})}
 function wrongList(){const L=V.filter(v=>W.includes(v.n));$('#main').innerHTML=L.length?'<button class="tb nav" onclick="W.length=0;saveW();go(\'wrong\')">전부 지우기</button><br><br><table class="t"><tr><th>단어</th><th>뜻</th><th>동의어</th></tr>'+L.map(v=>row(v,0)).join('')+'</table>':'<p>틀린 단어가 없습니다.</p>'}
 function quiz(){
  const P=pool().filter(v=>mode==='mean'||v.s.length>=2);if(!P.length){$('#main').innerHTML='범위에 단어가 없습니다';return}
