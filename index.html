@@ -87,7 +87,7 @@ function quiz(){
  const P=pool().filter(v=>mode==='mean'||v.s.length>=2);if(!P.length){$('#main').innerHTML='범위에 단어가 없습니다';return}
  const v=rnd(P);let opts,ans;
  if(mode==='mean'){ans=v.m;opts=shuf([ans,...shuf(V.filter(x=>x.n!==v.n&&x.m!==ans)).slice(0,3).map(x=>x.m)])}
- else{ans=rnd(v.s);const bad=V.filter(x=>x.n!==v.n&&!v.s.includes(x.w)).flatMap(x=>x.s).filter(s=>!v.s.includes(s)&&s!==v.w);opts=shuf([ans,...shuf([...new Set(bad)]).slice(0,4)])}
+ else{ans=rnd(v.s);const bad=V.filter(x=>x.n!==v.n&&x.g!==v.g&&!v.s.includes(x.w)).flatMap(x=>x.s).filter(s=>!v.s.includes(s)&&s!==v.w);opts=shuf([ans,...shuf([...new Set(bad)]).slice(0,4)])}
  $('#main').innerHTML='<div class="dir">'+(mode==='mean'?'다음 단어의 뜻으로 알맞은 것을 고르세요.':'다음 단어와 뜻이 가장 가까운 단어를 고르세요.')+'</div><div class="big">'+v.w+ip(v)+' <button class="tb nav" onclick="say(\''+v.w+'\')">🔊</button></div>'+opts.map(o=>'<button class="opt">'+o+'</button>').join('')+'<div id="fb"></div>';
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===ans;cnt++;if(ok)score++;else if(!W.includes(v.n)){W.push(v.n);saveW()}
   document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===ans)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
