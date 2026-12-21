@@ -53,7 +53,7 @@ function say(w){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w)
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let mode='list',lo=1,hi=+(localStorage.getItem('hk496_hi')||30),score=0,cnt=0;
-const H=location.hash.match(/(\d+)\D*(\d+)?$/);if(H){hi=+(H[2]||H[1]);lo=1;localStorage.setItem('hk496_hi',hi)}
+const H=location.hash.match(/(\d+)\D*(\d+)?$/);if(H){hi=+(H[2]||H[1]);lo=H[2]?+H[1]:1;localStorage.setItem('hk496_hi',hi)}
 const pool=()=>V.filter(v=>v.x||(v.r>=lo&&v.r<=hi));
 const ip=v=>' <span class="ip">['+v.i+']</span>';
 const exq=v=>v.ex?'<div class="ex">'+v.ex+'</div>':'';
