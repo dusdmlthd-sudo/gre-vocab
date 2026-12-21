@@ -55,6 +55,7 @@ function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 let deck=[];const DK=()=>'hk_deck_'+mode+'_'+lo+'_'+hi;
 function draw(P){const ids=P.map(v=>v.n);if(!deck.length)deck=JSON.parse(localStorage.getItem(DK())||'[]');deck=deck.filter(n=>ids.includes(n));if(!deck.length)deck=shuf(ids);const n=deck.pop();localStorage.setItem(DK(),JSON.stringify(deck));return V.find(v=>v.n===n)}
 const matesOf=v=>pool().filter(x=>x.g===v.g&&x.n!==v.n);
+const chosen=(txt,t)=>{const x=t==='mean'?V.find(y=>y.m===txt):V.find(y=>y.w===txt)||V.find(y=>y.s.includes(txt));if(!x)return'';return '<div style="margin-top:12px;padding-top:8px;border-top:1px dashed #bbb"><b>내가 고른 답</b> · '+(t!=='mean'&&x.w!==txt?txt+' = <b>'+x.w+'</b>의 동의어 · ':'')+x.w+ip(x)+' = '+x.m+exq(x)+tr(x)+'</div>'};
 const tr=v=>v.k?'<div class="gl">→ '+v.k+'</div>':'';
 function nextQ(){const PL=pool(),P=mode==='syn'?PL.filter(v=>v.s.length>=2):mode==='grp'?PL.filter(v=>matesOf(v).length):PL;if(!P.length){$('#main').innerHTML='범위에 단어가 없습니다';return}
  const v=draw(P);let t=mode;if(mode==='rand'){const ts=['mean'];if(v.s.length>=2)ts.push('syn');if(matesOf(v).length)ts.push('grp');t=rnd(ts)}
@@ -87,7 +88,7 @@ function qgrp(v){
  $('#main').innerHTML='<div class="dir">다음 단어와 <b>같은 묶음(비슷한 뜻)</b>인 단어를 고르세요.</div><div class="big">'+v.w+ip(v)+' <button class="tb nav" onclick="say(\''+v.w+'\')">🔊</button></div>'+opts.map(o=>'<button class="opt">'+o+'</button>').join('')+'<div id="fb"></div>';
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=mates.some(x=>x.w===b.textContent);cnt++;if(ok)score++;else if(!W.includes(v.n)){W.push(v.n);saveW()}
   document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(mates.some(m=>m.w===x.textContent))x.classList.add('right');else if(x===b)x.classList.add('wrong')});
-  $('#fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' · 묶음: <b>'+v.g+'</b><br>'+[v,...mates].map(x=>x.w+ip(x)+' = '+x.m+exq(x)+(ok?'':tr(x))).join('<br>')+'</p><button class="tb nav" onclick="nextQ()">다음 ▶</button>';tabs()})}
+  $('#fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' · 묶음: <b>'+v.g+'</b><br>'+[v,...mates].map(x=>x.w+ip(x)+' = '+x.m+exq(x)+(ok?'':tr(x))).join('<br>')+(ok?'':chosen(b.textContent,'grp'))+'</p><button class="tb nav" onclick="nextQ()">다음 ▶</button>';tabs()})}
 function wrongList(){const L=V.filter(v=>W.includes(v.n));$('#main').innerHTML=L.length?'<button class="tb nav" onclick="W.length=0;saveW();go(\'wrong\')">전부 지우기</button><br><br><table class="t"><tr><th>단어</th><th>뜻</th><th>동의어</th></tr>'+L.map(v=>row(v,0)).join('')+'</table>':'<p>틀린 단어가 없습니다.</p>'}
 function quiz(v,t){let opts,ans;
  if(t==='mean'){ans=v.m;opts=shuf([ans,...shuf(V.filter(x=>x.n!==v.n&&x.m!==ans)).slice(0,3).map(x=>x.m)])}
@@ -95,6 +96,6 @@ function quiz(v,t){let opts,ans;
  $('#main').innerHTML='<div class="dir">'+(t==='mean'?'다음 단어의 뜻으로 알맞은 것을 고르세요.':'다음 단어와 뜻이 가장 가까운 단어를 고르세요.')+'</div><div class="big">'+v.w+ip(v)+' <button class="tb nav" onclick="say(\''+v.w+'\')">🔊</button></div>'+opts.map(o=>'<button class="opt">'+o+'</button>').join('')+'<div id="fb"></div>';
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===ans;cnt++;if(ok)score++;else if(!W.includes(v.n)){W.push(v.n);saveW()}
   document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===ans)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
-  $('#fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' · '+v.w+' = '+v.m+'<br><span class="gl">'+(v.s.length?'동의어: '+v.s.join(', '):'')+'</span>'+exq(v)+(ok?'':tr(v))+'</p><button class="tb nav" onclick="nextQ()">다음 ▶</button>';tabs()})}
+  $('#fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' · '+v.w+' = '+v.m+'<br><span class="gl">'+(v.s.length?'동의어: '+v.s.join(', '):'')+'</span>'+exq(v)+(ok?'':tr(v)+chosen(b.textContent,t))+'</p><button class="tb nav" onclick="nextQ()">다음 ▶</button>';tabs()})}
 go('list');
 </script></body></html>
